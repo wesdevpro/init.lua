@@ -24,37 +24,57 @@ return {
 
         require("fidget").setup({})
         require("mason").setup()
+        vim.lsp.config("*", { capabilities = capabilities })
+
+        vim.lsp.config("lua_ls", {
+            settings = {
+                Lua = {
+                    runtime = { version = "LuaJIT" },
+                    diagnostics = {
+                        globals = { "bit", "vim", "it", "describe", "before_each", "after_each" },
+                    },
+                },
+            },
+        })
+
+        vim.lsp.config("ts_ls", {
+            filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
+            init_options = {
+                plugins = {
+                    {
+                        name = "@vue/typescript-plugin",
+                        location = vim.fn.stdpath("data")
+                            .. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
+                        languages = { "vue" },
+                    },
+                },
+            },
+        })
+
         require("mason-lspconfig").setup({
             ensure_installed = {
                 "lua_ls",
-                "csharp_ls",
                 "astro",
                 "clangd",
                 "ts_ls",
                 "vue_ls",
-                "marksman"
+                "marksman",
             },
-            handlers = {
-                function(server_name) -- default handler (optional)
-                    require("lspconfig")[server_name].setup {
-                        capabilities = capabilities
-                    }
-                end,
-                ["lua_ls"] = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.lua_ls.setup {
-                        capabilities = capabilities,
-                        settings = {
-                            Lua = {
-                                runtime = { version = "Lua 5.1" },
-                                diagnostics = {
-                                    globals = { "bit", "vim", "it", "describe", "before_each", "after_each" },
-                                }
-                            }
-                        }
-                    }
-                end,
-            }
+            automatic_enable = { exclude = { "csharp_ls" } },
+        })
+
+        vim.api.nvim_create_autocmd("LspAttach", {
+            callback = function(args)
+                local function map(lhs, rhs, desc)
+                    vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
+                end
+                map("gd", vim.lsp.buf.definition, "Go to definition")
+                map("gi", vim.lsp.buf.implementation, "Go to implementation")
+                map("<leader>vrr", vim.lsp.buf.references, "Find references")
+                map("<leader>vrn", vim.lsp.buf.rename, "Rename")
+                map("<leader>vca", vim.lsp.buf.code_action, "Code action")
+                map("<leader>vd", vim.diagnostic.open_float, "Show error")
+            end,
         })
 
         local cmp_select = { behavior = cmp.SelectBehavior.Select }

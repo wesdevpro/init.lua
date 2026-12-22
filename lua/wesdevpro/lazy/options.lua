@@ -1,6 +1,6 @@
 vim.g.mapleader = " "
 
-vim.opt.fileformats = "dos"
+vim.opt.fileformats = "unix,dos"
 
 vim.opt.mouse = ""
 
@@ -21,7 +21,6 @@ vim.opt.wrap = false
 vim.opt.swapfile = false
 vim.opt.backup = false
 vim.fn.expand('~/.vim/undodir')
-vim.opt.ff = 'dos'
 vim.opt.undofile = true
 
 vim.opt.hlsearch = false
